@@ -94,6 +94,7 @@ pub enum ImageMethodFile {
     Iterm2,
     Sixel,
     Block,
+    Ascii,
     None,
     #[default]
     Auto,
@@ -109,6 +110,7 @@ pub enum ImageMethod {
     None,
     #[default]
     Block,
+    Ascii,
 }
 
 impl From<AlbumArtConfigFile> for AlbumArtConfig {
@@ -165,6 +167,7 @@ impl From<ImageBackend> for ImageMethod {
             ImageBackend::UeberzugWayland => ImageMethod::UeberzugWayland,
             ImageBackend::UeberzugX11 => ImageMethod::UeberzugX11,
             ImageBackend::Block => ImageMethod::Block,
+            ImageBackend::Ascii => ImageMethod::Ascii,
         }
     }
 }

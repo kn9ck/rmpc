@@ -22,6 +22,7 @@ pub enum ImageBackend {
     UeberzugX11,
     #[default]
     Block,
+    Ascii,
 }
 
 pub(super) fn detect_ueberzug_wayland() -> bool {

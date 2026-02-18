@@ -6,6 +6,7 @@ use ratatui::{layout::Rect, prelude::IntoCrossterm};
 
 use super::{
     Backend,
+    ascii::Ascii,
     block::Block,
     iterm2::Iterm2,
     kitty::Kitty,
@@ -36,6 +37,7 @@ enum ImageBackend {
     Iterm2(Iterm2),
     Sixel(Sixel),
     Block(Block),
+    Ascii(Ascii),
     #[default]
     None,
 }
@@ -47,6 +49,7 @@ pub enum EncodeData {
     Iterm2(<Iterm2 as Backend>::EncodedData),
     Sixel(<Sixel as Backend>::EncodedData),
     Block(<Block as Backend>::EncodedData),
+    Ascii(<Ascii as Backend>::EncodedData),
     #[default]
     Empty,
 }
@@ -61,6 +64,7 @@ impl AlbumArtFacade {
             ImageMethod::Iterm2 => ImageBackend::Iterm2(Iterm2),
             ImageMethod::Sixel => ImageBackend::Sixel(Sixel),
             ImageMethod::Block => ImageBackend::Block(Block),
+            ImageMethod::Ascii => ImageBackend::Ascii(Ascii),
             ImageMethod::None => ImageBackend::None,
         };
 
@@ -137,6 +141,13 @@ impl AlbumArtFacade {
                     )?))
                 })))?;
             }
+            ImageBackend::Ascii(_ascii) => {
+                self.work_tx.send(WorkRequest::ResizeImage(Box::new(move || {
+                    Ok(EncodeData::Ascii(Ascii::create_data(
+                        &data, size, max_size, halign, valign,
+                    )?))
+                })))?;
+            }
             ImageBackend::Ueberzug(_ueberzug) => {
                 self.work_tx.send(WorkRequest::ResizeImage(Box::new(move || {
                     Ok(EncodeData::Ueberzug(Ueberzug::create_data(
@@ -202,6 +213,9 @@ impl AlbumArtFacade {
             (ImageBackend::Block(block), EncodeData::Block(data)) => {
                 block.hide(w, self.last_size, c).and_then(|()| block.display(w, data, ctx))
             }
+            (ImageBackend::Ascii(ascii), EncodeData::Ascii(data)) => {
+                ascii.hide(w, self.last_size, c).and_then(|()| ascii.display(w, data, ctx))
+            }
             (ImageBackend::None, EncodeData::Empty) => {
                 log::warn!("Tried to display image but no backend is selected");
                 Ok(())
@@ -235,6 +249,7 @@ impl AlbumArtFacade {
             ImageBackend::Iterm2(s) => s.hide(w, self.last_size, c)?,
             ImageBackend::Sixel(s) => s.hide(w, self.last_size, c)?,
             ImageBackend::Block(s) => s.hide(w, self.last_size, c)?,
+            ImageBackend::Ascii(s) => s.hide(w, self.last_size, c)?,
             ImageBackend::None => {}
         }
         Ok(())
@@ -249,6 +264,7 @@ impl AlbumArtFacade {
             ImageBackend::Iterm2(iterm2) => Box::new(iterm2).cleanup(self.last_size),
             ImageBackend::Sixel(s) => Box::new(s).cleanup(self.last_size),
             ImageBackend::Block(s) => Box::new(s).cleanup(self.last_size),
+            ImageBackend::Ascii(s) => Box::new(s).cleanup(self.last_size),
             ImageBackend::None => Ok(()),
         }
     }

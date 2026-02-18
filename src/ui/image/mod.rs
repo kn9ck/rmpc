@@ -17,6 +17,7 @@ use crate::{
     shared::macros::csi_move,
 };
 
+pub mod ascii;
 pub mod block;
 pub mod facade;
 pub mod iterm2;

@@ -128,6 +128,7 @@ impl Terminal {
             ImageMethodFile::Kitty => ImageMethod::Kitty,
             ImageMethodFile::Sixel => ImageMethod::Sixel,
             ImageMethodFile::Block => ImageMethod::Block,
+            ImageMethodFile::Ascii => ImageMethod::Ascii,
             ImageMethodFile::None => ImageMethod::None,
             ImageMethodFile::Auto if self.zellij => {
                 log::debug!(requested_backend:?; "Zellij detected, disabling image backend");
@@ -193,6 +194,7 @@ impl Terminal {
             ImageBackend::UeberzugX11 => *self.ueberzug_x11,
             // Block should be supported everywhere.
             ImageBackend::Block => true,
+            ImageBackend::Ascii => true,
         }
     }
 
